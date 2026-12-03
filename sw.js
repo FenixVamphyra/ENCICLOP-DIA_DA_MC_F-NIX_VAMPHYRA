@@ -1,0 +1,6 @@
+const CACHE='fenix-mc-enciclopedia-compacta-20261202-v1';
+const CORE=['./','./index.html','./app.js','./app.css','./artes.js','./manifest.webmanifest','./icon-192.png','./icon-512.png','./assets/fenix-avatar-1.jpg','./assets/fenix-avatar-2.jpg','./assets/fenix-avatar-3.jpg'];
+self.addEventListener('install',event=>{event.waitUntil((async()=>{let cache=await caches.open(CACHE);await cache.addAll(CORE);await self.skipWaiting()})())});
+self.addEventListener('activate',event=>{event.waitUntil((async()=>{for(let k of await caches.keys())if(k.startsWith('fenix-mc-enciclopedia-')&&k!==CACHE)await caches.delete(k);await self.clients.claim()})())});
+self.addEventListener('message',event=>{if(event.data?.type==='PRECACHE_VISUALS'){event.source?.postMessage?.({type:'VISUALS_READY'})}});
+self.addEventListener('fetch',event=>{if(event.request.method!=='GET')return;const url=new URL(event.request.url);if(url.origin!==self.location.origin)return;event.respondWith((async()=>{const cache=await caches.open(CACHE);const cached=await cache.match(event.request);if(cached)return cached;try{const r=await fetch(event.request);if(r.ok)await cache.put(event.request,r.clone());return r}catch(e){if(event.request.mode==='navigate')return await cache.match('./index.html')||Response.error();return Response.error()}})())});
